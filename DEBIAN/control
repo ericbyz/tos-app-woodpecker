@@ -1,0 +1,16 @@
+Package: woodpecker
+Version: 3.21.0
+Architecture: amd64
+Section: net
+Priority: optional
+Maintainer: ericbyz <ericbyz@users.noreply.github.com>
+Depends: systemd
+Description: Woodpecker CI - simple, powerful continuous integration
+ Woodpecker CI is a simple, powerful self-hosted continuous integration
+ server (Docker Drone fork): pipelines trigger from git commits and run as
+ local processes. Web UI and API at http://<NAS>:18254; bundled sqlite
+ (zero external database); agent included with the safe `local` backend
+ (no Docker required). First visit sets up the OAuth forge connection
+ (Gitea/Forgejo/GitHub/GitLab).
+ Upstream project: https://github.com/woodpecker-ci/woodpecker
+ (Apache-2.0), packaged unmodified. Static binaries, zero dependencies.

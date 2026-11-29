@@ -1,0 +1,22 @@
+# Upstream project pin — single source of truth for reproducible builds.
+# woodpecker is packaged unmodified from upstream woodpecker-ci/woodpecker
+# (Apache-2.0). Bare release tarballs (one binary each); sha256 computed at
+# pin time. woodpecker binaries are STATIC (no GLIBC refs — audit recorded).
+
+UPSTREAM_REPO=https://github.com/woodpecker-ci/woodpecker
+UPSTREAM_LICENSE=Apache-2.0
+
+UPSTREAM_TAG=v3.21.0
+UPSTREAM_VERSION=3.21.0
+
+# server (UI + API + gRPC)
+ASSET_x86_64=woodpecker-server_linux_amd64.tar.gz
+SHA256_x86_64=ccb5575e4933b50c5a536ab87d781f5288f027c59bc7940cc7663c5fec27a530
+ASSET_aarch64=woodpecker-server_linux_arm64.tar.gz
+SHA256_aarch64=0d3add744adc472b69b6ba09324a2d8ecadb1dd124d755aabfe509c60ee086a4
+
+# agent (pipeline runner, local backend)
+AGENT_ASSET_x86_64=woodpecker-agent_linux_amd64.tar.gz
+AGENT_SHA256_x86_64=eae3f45dde45926919017c45e873a82009d32f056df3ad4bbaf3c12946be39f7
+AGENT_ASSET_aarch64=woodpecker-agent_linux_arm64.tar.gz
+AGENT_SHA256_aarch64=b772181c45607434d2fbb2b50cbdae99f3fd08e6aff47e218ed7f6ac3c0c1ad0

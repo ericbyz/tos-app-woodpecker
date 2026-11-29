@@ -1,0 +1,14 @@
+Woodpecker TOS packaging (this repository)
+Copyright (c) 2026 ericbyz
+Packaging layer licensed under MIT.
+
+Contains unmodified binaries of:
+  Woodpecker CI https://github.com/woodpecker-ci/woodpecker
+  Copyright (c) Woodpecker CI contributors
+  Licensed under Apache License 2.0.
+  The complete license text ships in /usr/local/woodpecker/LICENSE.
+  Source code: https://github.com/woodpecker-ci/woodpecker (tag v3.21.0)
+
+Apache-2.0 obligations: the packaged upstream binaries are unmodified; the
+corresponding sources are publicly available at the upstream repository
+pinned in UPSTREAM.

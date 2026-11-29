@@ -1,0 +1,58 @@
+#!/bin/bash
+# Post-installation script — runs after the package is installed
+set -e
+
+APPID="woodpecker"
+APP_DIR="/usr/local/${APPID}"
+DATA_DIR="/var/lib/${APPID}"
+CONF_DIR="/etc/${APPID}"
+
+if ! id -u "${APPID}" > /dev/null 2>&1; then
+    useradd --system --no-create-home --shell /usr/sbin/nologin "${APPID}" 2>/dev/null || true
+fi
+
+chown -R "${APPID}:${APPID}" "${APP_DIR}" 2>/dev/null || true
+
+mkdir -p "${DATA_DIR}" "${CONF_DIR}" 2>/dev/null || true
+chown -R "${APPID}:${APPID}" "${DATA_DIR}" 2>/dev/null || true
+chown "${APPID}:${APPID}" "${CONF_DIR}" 2>/dev/null || true
+
+# Env seed: agent gRPC secret generated once (server + agent share it).
+# NOTE: no coreutils `install` — TOS ships /usr/sbin/install which shadows it.
+if [ ! -f "${CONF_DIR}/woodpecker.env" ]; then
+    SECRET="$(tr -dc A-Za-z0-9 </dev/urandom 2>/dev/null | head -c 32)"
+    [ -n "${SECRET}" ] || SECRET="wp-$(head -c 8 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+    HOSTIP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    [ -n "${HOSTIP}" ] || HOSTIP="127.0.0.1"
+    printf 'WOODPECKER_AGENT_SECRET=%s\nWOODPECKER_HOST=http://%s:18254\n' "${SECRET}" "${HOSTIP}" > "${CONF_DIR}/woodpecker.env"
+    # forge bootstrap: Woodpecker 3.x refuses to start without at least one
+    # forge; seed a placeholder Forgejo pointing at tos-app-forgejo-git so the
+    # server boots. The user replaces it with real OAuth credentials in the
+    # admin UI (Settings -> Forges) or edits this env file.
+    printf 'WOODPECKER_FORGEJO=true
+WOODPECKER_FORGEJO_URL=http://127.0.0.1:18251
+WOODPECKER_FORGEJO_CLIENT=placeholder
+WOODPECKER_FORGEJO_SECRET=placeholder
+' >> "${CONF_DIR}/woodpecker.env"
+    chmod 640 "${CONF_DIR}/woodpecker.env"
+    chown "${APPID}:${APPID}" "${CONF_DIR}/woodpecker.env"
+fi
+
+case "$1" in
+    configure)
+        if [ -n "$2" ]; then
+            echo "${APPID}: upgrading from version $2 (state in ${DATA_DIR} preserved)"
+        fi
+        systemctl daemon-reload 2>/dev/null || true
+        systemctl enable "woodpecker-server.service" 2>/dev/null || true
+        systemctl enable "woodpecker-agent.service" 2>/dev/null || true
+        systemctl start "woodpecker-server.service" 2>/dev/null || true
+        systemctl start "woodpecker-agent.service" 2>/dev/null || true
+        ;;
+    *) ;;
+esac
+
+echo "${APPID} installed successfully."
+echo "  web UI: http://<NAS>:18254 (first visit configures the forge OAuth connection)"
+echo "  agent: local backend, connects to the server over 127.0.0.1:9000"
+exit 0

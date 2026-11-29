@@ -1,0 +1,14 @@
+#!/bin/bash
+set -e
+APPID="woodpecker"
+case "$1" in
+    remove|deconfigure)
+        systemctl stop "woodpecker-agent.service" 2>/dev/null || true
+        systemctl stop "woodpecker-server.service" 2>/dev/null || true
+        systemctl disable "woodpecker-agent.service" 2>/dev/null || true
+        systemctl disable "woodpecker-server.service" 2>/dev/null || true
+        ;;
+    upgrade|failed-upgrade) ;;
+    *) ;;
+esac
+exit 0

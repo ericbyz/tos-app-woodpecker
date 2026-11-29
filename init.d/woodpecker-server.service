@@ -1,0 +1,44 @@
+[Unit]
+Description=Woodpecker CI server (UI + API + gRPC) (TOS)
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+User=woodpecker
+Group=woodpecker
+EnvironmentFile=/etc/woodpecker/woodpecker.env
+Environment=WOODPECKER_SERVER_ADDR=:18254
+Environment=WOODPECKER_GRPC_ADDR=127.0.0.1:9000
+Environment=WOODPECKER_DATABASE_DRIVER=sqlite3
+Environment=WOODPECKER_DATABASE_DATASOURCE=/var/lib/woodpecker/woodpecker.sqlite
+Environment=HOME=/var/lib/woodpecker
+WorkingDirectory=/var/lib/woodpecker
+ExecStart=/usr/local/woodpecker/bin/woodpecker-server
+TimeoutStartSec=30
+TimeoutStopSec=10
+
+# Security hardening (TOS 7 review requires NoNewPrivileges/ProtectSystem/ProtectHome;
+# Restart= and MemoryDenyWriteExecute= intentionally omitted — service lifecycle is
+# platform-managed and Go JIT-adjacent mmaps crash under MDWE, go2rtc precedent)
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictSUIDSGID=true
+RemoveIPC=true
+SystemCallArchitectures=native
+
+ReadWritePaths=/var/lib/woodpecker
+
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

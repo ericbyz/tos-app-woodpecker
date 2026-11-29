@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+APPID="woodpecker"
+if [ "$1" = "purge" ]; then
+    systemctl stop "woodpecker-agent.service" 2>/dev/null || true
+    systemctl stop "woodpecker-server.service" 2>/dev/null || true
+    id -u "${APPID}" >/dev/null 2>&1 && userdel "${APPID}" 2>/dev/null || true
+    rm -rf /var/lib/woodpecker /etc/woodpecker /usr/local/woodpecker 2>/dev/null || true
+    rm -f /etc/systemd/system/woodpecker-server.service \
+          /etc/systemd/system/woodpecker-agent.service 2>/dev/null || true
+    systemctl daemon-reload 2>/dev/null || true
+fi
+exit 0
